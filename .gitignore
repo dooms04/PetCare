@@ -1,0 +1,8 @@
+node_modules/
+client/dist/
+server/petcare.sqlite
+server/petcare.sqlite-*
+.env
+.env.local
+.DS_Store
+*.log
