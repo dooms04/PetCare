@@ -1,10 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { hashPassword } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = path.join(__dirname, '..', 'petcare.sqlite');
+const dbPath = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'petcare.sqlite')
+  : path.join(__dirname, '..', 'petcare.sqlite');
 
 export const db = new DatabaseSync(dbPath);
 
