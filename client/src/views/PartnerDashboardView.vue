@@ -11,11 +11,17 @@ import {
   Plus,
   Trash2,
   Gift,
+  MessageCircle,
 } from 'lucide-vue-next';
 import { apiRequest, formatRupiah, formatTanggal, CATEGORY_LABELS, TEGAL_AREAS, STATUS_LABELS } from '../api.js';
+import ChatDrawer from '../components/ChatDrawer.vue';
 
 const activeTab = ref('bookings');
 const data = ref(null);
+const chatThreads = ref([]);
+const activeChatOwner = ref(null);
+const completingBookingId = ref(null);
+const completeForm = ref({ nextDueDate: '', medicalNotes: '' });
 const loading = ref(true);
 const feedback = ref('');
 const error = ref('');
@@ -29,8 +35,12 @@ async function loadDashboard() {
   loading.value = true;
   error.value = '';
   try {
-    const res = await apiRequest('/partners/me/dashboard');
+    const [res, chatRes] = await Promise.all([
+      apiRequest('/partners/me/dashboard'),
+      apiRequest('/chat/threads'),
+    ]);
     data.value = res;
+    chatThreads.value = chatRes.threads;
     profileForm.value = {
       businessName: res.partner.business_name,
       area: res.partner.area,
@@ -49,10 +59,24 @@ async function loadDashboard() {
   }
 }
 
-async function updateBookingStatus(bookingId, status) {
+function startComplete(booking) {
+  const next = new Date();
+  next.setDate(next.getDate() + (data.value?.partner?.category === 'grooming' ? 30 : 90));
+  completingBookingId.value = booking.id;
+  completeForm.value = {
+    nextDueDate: next.toISOString().slice(0, 10),
+    medicalNotes: '',
+  };
+}
+
+async function updateBookingStatus(bookingId, status, extra = {}) {
   try {
-    await apiRequest(`/bookings/${bookingId}/status`, { method: 'PATCH', body: { status } });
-    feedback.value = `Status reservasi berhasil diperbarui menjadi ${status.toUpperCase()}.`;
+    await apiRequest(`/bookings/${bookingId}/status`, { method: 'PATCH', body: { status, ...extra } });
+    completingBookingId.value = null;
+    feedback.value =
+      status === 'selesai'
+        ? 'Perawatan selesai! Riwayat hewan, jadwal kontrol berikutnya, dan notifikasi web pemilik telah diperbarui.'
+        : `Status reservasi berhasil diperbarui menjadi ${status.toUpperCase()}.`;
     await loadDashboard();
   } catch (err) {
     error.value = err.message;
@@ -168,6 +192,9 @@ onMounted(loadDashboard);
         <button @click="activeTab = 'bookings'" :class="['inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer', activeTab === 'bookings' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200']">
           <CalendarCheck class="w-4 h-4" /> Reservasi Masuk ({{ data.bookings.length }})
         </button>
+        <button @click="activeTab = 'chat'" :class="['inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer', activeTab === 'chat' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200']">
+          <MessageCircle class="w-4 h-4" /> Pesan Masuk ({{ chatThreads.length }})
+        </button>
         <button @click="activeTab = 'services'" :class="['inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer', activeTab === 'services' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200']">
           <Briefcase class="w-4 h-4" /> Layanan & Slot Jadwal
         </button>
@@ -187,7 +214,7 @@ onMounted(loadDashboard);
         <div
           v-for="b in data.bookings"
           :key="b.id"
-          class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+          class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4"
         >
           <div>
             <div class="flex items-center gap-2">
@@ -205,10 +232,10 @@ onMounted(loadDashboard);
           <div class="flex flex-wrap gap-2">
             <button
               v-if="b.status === 'dikonfirmasi'"
-              @click="updateBookingStatus(b.id, 'selesai')"
+              @click="startComplete(b)"
               class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
             >
-              Tandai Selesai
+              Selesai & Jadwalkan Kontrol
             </button>
             <button
               v-if="b.status === 'diajukan' || b.status === 'dikonfirmasi'"
@@ -218,6 +245,65 @@ onMounted(loadDashboard);
               Batalkan
             </button>
           </div>
+          <!-- Form Catatan Periksa & Jadwal Kontrol Berikutnya -->
+          <div
+            v-if="completingBookingId === b.id"
+            class="w-full mt-3 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5"
+          >
+            <div class="text-xs font-extrabold text-emerald-900">
+              Catat Hasil Periksa & Jadwal Kontrol/Vaksin Berikutnya (otomatis kirim notifikasi web ke pemilik)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Jadwal Berikutnya</label>
+                <input v-model="completeForm.nextDueDate" type="date" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Dokter / Groomer</label>
+                <input v-model="completeForm.medicalNotes" placeholder="Misal: Kondisi sehat, lanjut vaksin booster" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" @click="completingBookingId = null" class="px-3 py-1.5 text-xs font-bold text-slate-600 cursor-pointer">Batal</button>
+              <button
+                type="button"
+                @click="updateBookingStatus(b.id, 'selesai', completeForm)"
+                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+              >
+                Simpan Selesai & Kirim Notifikasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1B: PESAN MASUK CHAT -->
+      <div v-else-if="activeTab === 'chat'" class="space-y-3">
+        <h2 class="text-lg font-extrabold text-slate-900">Pesan Masuk dari Pemilik Hewan</h2>
+        <div v-if="chatThreads.length === 0" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          Belum ada pesan chat masuk dari pelanggan.
+        </div>
+        <div
+          v-for="t in chatThreads"
+          :key="t.owner_id"
+          class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">{{ t.owner_name }}</span>
+              <span class="text-xs text-slate-400">· {{ t.owner_whatsapp }}</span>
+              <span v-if="t.unread_count > 0" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                {{ t.unread_count }} baru
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 truncate mt-1">{{ t.last_message }}</p>
+          </div>
+          <button
+            @click="activeChatOwner = t"
+            class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Balas Pesan
+          </button>
         </div>
       </div>
 
@@ -383,6 +469,14 @@ onMounted(loadDashboard);
           </div>
         </div>
       </div>
+      <ChatDrawer
+        :open="Boolean(activeChatOwner)"
+        :partner-id="data.partner.id"
+        :owner-id="activeChatOwner?.owner_id"
+        :title="activeChatOwner?.owner_name || 'Chat Pemilik Hewan'"
+        :subtitle="activeChatOwner?.owner_whatsapp || ''"
+        @close="activeChatOwner = null; loadDashboard()"
+      />
     </template>
   </div>
 </template>

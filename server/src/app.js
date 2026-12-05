@@ -8,6 +8,9 @@ import partnersRoutes from './routes/partners.js';
 import bookingsRoutes from './routes/bookings.js';
 import remindersRoutes from './routes/reminders.js';
 import adminRoutes from './routes/admin.js';
+import reviewsRoutes from './routes/reviews.js';
+import chatRoutes from './routes/chat.js';
+import notificationsRoutes from './routes/notifications.js';
 
 initDatabase();
 runReminderCron('whatsapp');
@@ -31,5 +34,8 @@ app.use('/api/partners', partnersRoutes);
 app.use('/api/bookings', bookingsRoutes);
 app.use('/api/reminders', remindersRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/reviews', reviewsRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/notifications', notificationsRoutes);
 
 export default app;

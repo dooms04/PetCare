@@ -165,6 +165,44 @@ export function initDatabase() {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      partner_id INTEGER NOT NULL,
+      owner_id INTEGER NOT NULL,
+      booking_id INTEGER,
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+      vet_or_staff_name TEXT DEFAULT '',
+      comment TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE,
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      partner_id INTEGER NOT NULL,
+      owner_id INTEGER NOT NULL,
+      sender_role TEXT NOT NULL CHECK(sender_role IN ('pemilik', 'mitra')),
+      sender_name TEXT NOT NULL,
+      message TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (partner_id) REFERENCES partners(id) ON DELETE CASCADE,
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS web_notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      notif_type TEXT NOT NULL DEFAULT 'info',
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      link_url TEXT DEFAULT '',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
   `);
 
   const existingUsers = db.prepare('SELECT COUNT(*) as count FROM users').get();
@@ -351,5 +389,73 @@ function seedData() {
   insertTx.run(b2, p1, 165000, 16500, 2475, 146025, 'Midtrans QRIS', 'MID-PC-1002');
 
   const b3 = insertBooking.run('PC-TGL-1003', ownerId, mochiId, p3, s6, addDays(-30), '08:00 (Check-in Pagi)', 'selesai', 'Titip 1 hari saat dinas luar kota', 85000).lastInsertRowid;
-  insertTx.run(b3, p3, 85000, 8500, 1275, 75225, 'Midtrans E-Wallet', 'MID-PC-1003');
+  insertTx.run(b3, p3, 85000, 8500, 1275, 75225, 'E-Wallet GoPay', 'MID-PC-1003');
+
+  // Seed Ulasan Pelanggan (F-18)
+  const insertReview = db.prepare(`
+    INSERT INTO reviews (partner_id, owner_id, booking_id, rating, vet_or_staff_name, comment)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  insertReview.run(
+    p1,
+    ownerId,
+    null,
+    5,
+    'drh. Aditya Pratama',
+    'Dokternya sangat ramah dan sabar menangani Mochi. Penjelasan jadwal vaksin berikutnya jelas sekali dan ruang periksanya bersih.'
+  );
+  insertReview.run(
+    p2,
+    ownerId,
+    b1,
+    5,
+    'Tim Groomer PawPaw',
+    'Hasil grooming bersih, wangi, dan bulu Mochi jadi super lembut! Tidak perlu antre lama karena jadwalnya sudah pasti.'
+  );
+  insertReview.run(
+    p3,
+    ownerId,
+    b3,
+    5,
+    'Pengelola Rumah Anabul',
+    'Kandang luas ber-AC dan selalu dikirimi update foto harian lewat chat. Tenang sekali menitipkan anabul di sini.'
+  );
+
+  // Seed Chat awal
+  const insertChat = db.prepare(`
+    INSERT INTO chat_messages (partner_id, owner_id, sender_role, sender_name, message, is_read)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  insertChat.run(p1, ownerId, 'pemilik', 'Rina Kusuma', 'Halo dok, apakah sebelum vaksin Bruno besok perlu puasa makan dulu?', 1);
+  insertChat.run(p1, ownerId, 'mitra', 'Klinik Hewan Tegal Bahari Vet', 'Halo Kak Rina! Tidak perlu puasa ya, pastikan saja Bruno dalam kondisi sehat dan sudah makan pagi secukupnya.', 0);
+
+  // Seed Notifikasi Web Awal
+  const insertNotif = db.prepare(`
+    INSERT INTO web_notifications (user_id, notif_type, title, body, link_url, is_read)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  insertNotif.run(
+    ownerId,
+    'jadwal',
+    'Pengingat Vaksin H-3: Mochi',
+    'Jadwal Vaksin Tricat F3 untuk Mochi jatuh tempo 3 hari lagi. Segera pesan slot di klinik terverifikasi.',
+    '/dashboard',
+    0
+  );
+  insertNotif.run(
+    ownerId,
+    'chat',
+    'Pesan baru dari Klinik Hewan Tegal Bahari Vet',
+    'Halo Kak Rina! Tidak perlu puasa ya, pastikan saja Bruno dalam kondisi sehat...',
+    '/mitra/1',
+    0
+  );
+  insertNotif.run(
+    klinikUserId,
+    'reservasi',
+    'Reservasi Baru Dikonfirmasi (PC-TGL-1002)',
+    'Rina Kusuma memesan Vaksinasi Lengkap untuk Bruno pada jadwal mendatang.',
+    '/mitra-panel',
+    0
+  );
 }

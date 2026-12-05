@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 import { db } from '../db.js';
 import { requireAuth, requireRole } from '../auth.js';
-import { dispatchNotification } from '../reminders.js';
+import { dispatchNotification, runReminderCron } from '../reminders.js';
 
 const router = Router();
 
@@ -180,6 +180,26 @@ router.post('/', requireAuth, requireRole('pemilik'), (req, res) => {
     simulateMode: simulateNotification,
   });
 
+  // Notifikasi Web untuk Pemilik & Mitra
+  db.prepare(`
+    INSERT INTO web_notifications (user_id, notif_type, title, body, link_url)
+    VALUES (?, 'reservasi', ?, ?, ?)
+  `).run(
+    req.user.id,
+    `Reservasi ${bookingCode} Dikonfirmasi`,
+    `${service.name} untuk ${pet.name} di ${partner.business_name} (${bookingDate} · ${slotTime}) telah dibayar via ${paymentMethod}.`,
+    fallbackUrl
+  );
+
+  db.prepare(`
+    INSERT INTO web_notifications (user_id, notif_type, title, body, link_url)
+    VALUES (?, 'reservasi', ?, ?, '/mitra-panel')
+  `).run(
+    partner.user_id,
+    `Reservasi Baru: ${bookingCode}`,
+    `${req.user.name} memesan ${service.name} untuk ${pet.name} (${bookingDate} · ${slotTime}).`
+  );
+
   const created = db.prepare('SELECT * FROM bookings WHERE id = ?').get(bookingId);
   res.status(201).json({
     booking: created,
@@ -196,9 +216,9 @@ router.post('/', requireAuth, requireRole('pemilik'), (req, res) => {
   });
 });
 
-// F-08: Ubah status reservasi (selesai oleh mitra -> perbarui riwayat perawatan; dibatalkan oleh pemilik/mitra -> refund 1 hari)
+// F-08: Ubah status reservasi (selesai oleh mitra -> perbarui riwayat perawatan + jadwal kontrol berikutnya + notifikasi web)
 router.patch('/:id/status', requireAuth, (req, res) => {
-  const { status } = req.body;
+  const { status, nextDueDate = '', medicalNotes = '' } = req.body;
   if (!['diajukan', 'dikonfirmasi', 'selesai', 'dibatalkan'].includes(status)) {
     return res.status(400).json({ error: 'Status reservasi tidak valid.' });
   }
@@ -238,10 +258,11 @@ router.patch('/:id/status', requireAuth, (req, res) => {
     );
   }
 
-  // Jika selesai, otomatis catat ke health_records untuk memperbarui riwayat perawatan hewan
+  // Jika selesai, otomatis catat ke health_records + jadwalkan kontrol/vaksin berikutnya + kirim notifikasi web
   if (status === 'selesai') {
     const partner = db.prepare('SELECT business_name, category FROM partners WHERE id = ?').get(booking.partner_id);
     const service = db.prepare('SELECT name FROM services WHERE id = ?').get(booking.service_id);
+    const pet = db.prepare('SELECT name FROM pets WHERE id = ?').get(booking.pet_id);
     const recordType =
       partner?.category === 'grooming'
         ? 'grooming'
@@ -249,16 +270,50 @@ router.patch('/:id/status', requireAuth, (req, res) => {
         ? 'vaksin'
         : 'pemeriksaan';
 
+    // Jika mitra tidak mengisi jadwal kontrol berikutnya, usulkan otomatis +30 hari (grooming) atau +90 hari (klinik)
+    let computedNextDue = nextDueDate;
+    if (!computedNextDue && (recordType === 'grooming' || recordType === 'vaksin' || recordType === 'pemeriksaan')) {
+      const next = new Date(`${booking.booking_date}T00:00:00`);
+      next.setDate(next.getDate() + (recordType === 'grooming' ? 30 : 90));
+      computedNextDue = next.toISOString().slice(0, 10);
+    }
+
+    const noteText = medicalNotes
+      ? `${medicalNotes} (Reservasi ${booking.booking_code})`
+      : `Selesai melalui reservasi ${booking.booking_code}`;
+
     db.prepare(`
-      INSERT INTO health_records (pet_id, record_type, title, performed_date, vet_or_clinic, notes)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO health_records (pet_id, record_type, title, performed_date, next_due_date, vet_or_clinic, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `).run(
       booking.pet_id,
       recordType,
       service?.name || 'Perawatan Layanan',
       booking.booking_date,
+      computedNextDue,
       partner?.business_name || '',
-      `Selesai melalui reservasi ${booking.booking_code}`
+      noteText
+    );
+
+    runReminderCron('whatsapp');
+
+    // Notifikasi Web langsung ke Pemilik Hewan tentang hasil periksa & jadwal berikutnya
+    db.prepare(`
+      INSERT INTO web_notifications (user_id, notif_type, title, body, link_url)
+      VALUES (?, 'jadwal', ?, ?, '/dashboard')
+    `).run(
+      booking.owner_id,
+      `Perawatan ${pet?.name || 'Anabul'} Selesai — Jadwal Berikutnya Tersedia`,
+      `${service?.name} di ${partner?.business_name} selesai. Jadwal kontrol/perawatan berikutnya dijadwalkan pada ${computedNextDue}. Jangan lupa beri ulasan!`
+    );
+  } else if (status === 'dibatalkan') {
+    db.prepare(`
+      INSERT INTO web_notifications (user_id, notif_type, title, body, link_url)
+      VALUES (?, 'reservasi', ?, ?, '/dashboard')
+    `).run(
+      booking.owner_id,
+      `Reservasi ${booking.booking_code} Dibatalkan`,
+      'Pengembalian dana sedang diproses otomatis (maksimal 1 hari kerja).'
     );
   }
 

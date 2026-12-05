@@ -15,6 +15,7 @@ import {
   ArrowRight,
   RotateCcw,
   Sparkles,
+  Star,
 } from 'lucide-vue-next';
 import { apiRequest, formatRupiah, CATEGORY_LABELS, TEGAL_AREAS } from '../api.js';
 
@@ -334,6 +335,13 @@ watch(
                   </span>
                   <h2 class="text-xl font-extrabold text-white leading-tight">{{ p.business_name }}</h2>
                 </div>
+                <span
+                  v-if="p.review_count > 0"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-stone-900 text-xs font-extrabold shrink-0"
+                >
+                  <Star class="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                  {{ p.avg_rating }} ({{ p.review_count }})
+                </span>
               </div>
             </div>
 

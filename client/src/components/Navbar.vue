@@ -1,12 +1,28 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { PawPrint, Menu, X, LogOut, LayoutDashboard, Search, ShieldCheck, Heart } from 'lucide-vue-next';
+import {
+  PawPrint,
+  Menu,
+  X,
+  LogOut,
+  LayoutDashboard,
+  Search,
+  ShieldCheck,
+  Heart,
+  Bell,
+  CheckCheck,
+} from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth.js';
+import { apiRequest } from '../api.js';
 
 const auth = useAuthStore();
 const router = useRouter();
 const mobileOpen = ref(false);
+const notifOpen = ref(false);
+const notifications = ref([]);
+const unreadCount = ref(0);
+let pollTimer = null;
 
 const dashboardPath = computed(() => {
   if (auth.role === 'pemilik') return '/dashboard';
@@ -22,11 +38,67 @@ const roleLabel = computed(() => {
   return '';
 });
 
+async function loadNotifications() {
+  if (!auth.isLoggedIn) {
+    notifications.value = [];
+    unreadCount.value = 0;
+    return;
+  }
+  try {
+    const data = await apiRequest('/notifications');
+    notifications.value = data.notifications;
+    unreadCount.value = data.unreadCount;
+  } catch {
+    // diamkan jika sesi berakhir
+  }
+}
+
+async function openNotifItem(n) {
+  if (!n.is_read) {
+    await apiRequest(`/notifications/${n.id}/read`, { method: 'PATCH' }).catch(() => {});
+    n.is_read = 1;
+    unreadCount.value = Math.max(0, unreadCount.value - 1);
+  }
+  notifOpen.value = false;
+  if (n.link_url) {
+    router.push(n.link_url);
+  }
+}
+
+async function markAllRead() {
+  await apiRequest('/notifications/read-all', { method: 'POST' }).catch(() => {});
+  notifications.value = notifications.value.map((n) => ({ ...n, is_read: 1 }));
+  unreadCount.value = 0;
+}
+
 function handleLogout() {
   auth.logout();
   mobileOpen.value = false;
+  notifOpen.value = false;
   router.push('/');
 }
+
+watch(
+  () => auth.isLoggedIn,
+  (loggedIn) => {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    if (loggedIn) {
+      loadNotifications();
+      pollTimer = setInterval(loadNotifications, 15000);
+    } else {
+      notifications.value = [];
+      unreadCount.value = 0;
+    }
+  },
+  { immediate: true }
+);
+
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer);
+});
 </script>
 
 <template>
@@ -84,6 +156,59 @@ function handleLogout() {
 
         <div class="hidden md:flex items-center gap-3">
           <template v-if="auth.isLoggedIn">
+            <!-- Web Notification Bell -->
+            <div class="relative">
+              <button
+                @click="notifOpen = !notifOpen; if (notifOpen) loadNotifications()"
+                class="relative p-2.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-teal-50 hover:text-teal-800 transition cursor-pointer"
+                aria-label="Notifikasi Web"
+              >
+                <Bell class="w-4 h-4" />
+                <span
+                  v-if="unreadCount > 0"
+                  class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center"
+                >
+                  {{ unreadCount }}
+                </span>
+              </button>
+
+              <div
+                v-if="notifOpen"
+                class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden z-50"
+              >
+                <div class="px-4 py-3 bg-[#FAF8F4] border-b border-stone-200 flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-stone-900">Notifikasi Web Terbaru</span>
+                  <button
+                    v-if="unreadCount > 0"
+                    @click="markAllRead"
+                    class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:underline cursor-pointer"
+                  >
+                    <CheckCheck class="w-3.5 h-3.5" /> Tandai semua dibaca
+                  </button>
+                </div>
+                <div class="max-h-80 overflow-y-auto divide-y divide-stone-100">
+                  <div v-if="notifications.length === 0" class="p-6 text-center text-xs text-stone-500">
+                    Belum ada notifikasi baru.
+                  </div>
+                  <button
+                    v-for="n in notifications"
+                    :key="n.id"
+                    @click="openNotifItem(n)"
+                    :class="[
+                      'w-full text-left px-4 py-3 hover:bg-teal-50/50 transition cursor-pointer',
+                      !n.is_read ? 'bg-teal-50/30' : 'bg-white',
+                    ]"
+                  >
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-xs font-extrabold text-stone-900">{{ n.title }}</span>
+                      <span v-if="!n.is_read" class="w-2 h-2 rounded-full bg-teal-600 shrink-0 mt-1"></span>
+                    </div>
+                    <p class="text-[11px] text-stone-600 mt-0.5 leading-relaxed">{{ n.body }}</p>
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div class="text-right leading-tight">
               <div class="text-sm font-bold text-stone-800">{{ auth.user?.name }}</div>
               <div class="text-xs text-teal-700 font-semibold">{{ roleLabel }}</div>
@@ -112,15 +237,50 @@ function handleLogout() {
           </template>
         </div>
 
-        <button
-          @click="mobileOpen = !mobileOpen"
-          class="md:hidden p-2 rounded-xl text-stone-700 hover:bg-stone-200/60"
-          aria-label="Menu"
-        >
-          <X v-if="mobileOpen" class="w-6 h-6" />
-          <Menu v-else class="w-6 h-6" />
+        <div class="md:hidden flex items-center gap-2">
+          <button
+            v-if="auth.isLoggedIn"
+            @click="notifOpen = !notifOpen; if (notifOpen) loadNotifications()"
+            class="relative p-2 rounded-xl text-stone-700 hover:bg-stone-200/60"
+          >
+            <Bell class="w-5 h-5" />
+            <span
+              v-if="unreadCount > 0"
+              class="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center"
+            >
+              {{ unreadCount }}
+            </span>
+          </button>
+          <button
+            @click="mobileOpen = !mobileOpen"
+            class="p-2 rounded-xl text-stone-700 hover:bg-stone-200/60"
+            aria-label="Menu"
+          >
+            <X v-if="mobileOpen" class="w-6 h-6" />
+            <Menu v-else class="w-6 h-6" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Notification Panel -->
+    <div v-if="notifOpen" class="md:hidden border-t border-stone-200 bg-white px-4 py-3 max-h-72 overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold text-stone-900">Notifikasi Web</span>
+        <button v-if="unreadCount > 0" @click="markAllRead" class="text-[11px] font-bold text-teal-700">
+          Tandai dibaca
         </button>
       </div>
+      <div v-if="notifications.length === 0" class="text-xs text-stone-500 py-3">Belum ada notifikasi.</div>
+      <button
+        v-for="n in notifications"
+        :key="n.id"
+        @click="openNotifItem(n)"
+        class="w-full text-left py-2 border-b border-stone-100 last:border-0"
+      >
+        <div class="text-xs font-bold text-stone-900">{{ n.title }}</div>
+        <div class="text-[11px] text-stone-600">{{ n.body }}</div>
+      </button>
     </div>
 
     <div v-if="mobileOpen" class="md:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-2">

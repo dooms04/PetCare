@@ -11,7 +11,9 @@ router.get('/', (req, res) => {
   let sql = `
     SELECT p.*,
       (SELECT MIN(price) FROM services s WHERE s.partner_id = p.id AND s.is_active = 1) as min_price,
-      (SELECT COUNT(*) FROM services s WHERE s.partner_id = p.id AND s.is_active = 1) as service_count
+      (SELECT COUNT(*) FROM services s WHERE s.partner_id = p.id AND s.is_active = 1) as service_count,
+      (SELECT COALESCE(ROUND(AVG(r.rating), 1), 0) FROM reviews r WHERE r.partner_id = p.id) as avg_rating,
+      (SELECT COUNT(*) FROM reviews r WHERE r.partner_id = p.id) as review_count
     FROM partners p
     WHERE p.verification_status = 'verified'
   `;

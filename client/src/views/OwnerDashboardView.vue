@@ -12,9 +12,12 @@ import {
   Syringe,
   ExternalLink,
   RefreshCw,
+  MessageCircle,
+  Star,
 } from 'lucide-vue-next';
 import { apiRequest, formatRupiah, formatTanggal, STATUS_LABELS } from '../api.js';
 import { useAuthStore } from '../stores/auth.js';
+import ChatDrawer from '../components/ChatDrawer.vue';
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -24,6 +27,8 @@ const pets = ref([]);
 const bookings = ref([]);
 const history = ref([]);
 const reminders = ref([]);
+const chatThreads = ref([]);
+const activeChatPartner = ref(null);
 const filterPetId = ref('');
 const loading = ref(true);
 const feedback = ref('');
@@ -51,16 +56,18 @@ async function loadAll() {
   loading.value = true;
   error.value = '';
   try {
-    const [petsRes, bookingsRes, historyRes, remRes] = await Promise.all([
+    const [petsRes, bookingsRes, historyRes, remRes, chatRes] = await Promise.all([
       apiRequest('/pets'),
       apiRequest('/bookings/my'),
       apiRequest(`/pets/history/all${filterPetId.value ? `?petId=${filterPetId.value}` : ''}`),
       apiRequest('/reminders'),
+      apiRequest('/chat/threads'),
     ]);
     pets.value = petsRes.pets;
     bookings.value = bookingsRes.bookings;
     history.value = historyRes.history;
     reminders.value = remRes.reminders;
+    chatThreads.value = chatRes.threads;
   } catch (err) {
     error.value = err.message;
   } finally {
@@ -210,6 +217,12 @@ onMounted(loadAll);
         :class="['inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer transition', activeTab === 'reminders' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200']"
       >
         <BellRing class="w-4 h-4" /> Pengingat ({{ reminders.length }})
+      </button>
+      <button
+        @click="activeTab = 'chat'"
+        :class="['inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer transition', activeTab === 'chat' ? 'bg-teal-600 text-white' : 'bg-white text-slate-600 border border-slate-200']"
+      >
+        <MessageCircle class="w-4 h-4" /> Pesan Chat ({{ chatThreads.length }})
       </button>
       <button
         @click="activeTab = 'privacy'"
@@ -447,6 +460,36 @@ onMounted(loadAll);
       </div>
     </div>
 
+    <!-- TAB 4B: PESAN CHAT DENGAN MITRA -->
+    <div v-else-if="activeTab === 'chat'" class="space-y-3">
+      <h2 class="text-lg font-extrabold text-slate-900">Percakapan dengan Mitra Layanan</h2>
+      <div v-if="chatThreads.length === 0" class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+        Belum ada percakapan. Buka halaman detail mitra dan klik "Chat dengan Tempat Ini" untuk memulai percakapan.
+      </div>
+      <div
+        v-for="t in chatThreads"
+        :key="t.partner_id"
+        class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4 hover:border-teal-300 transition"
+      >
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 text-sm">{{ t.partner_name }}</span>
+            <span class="text-xs text-slate-400">· {{ t.partner_area }}</span>
+            <span v-if="t.unread_count > 0" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+              {{ t.unread_count }} baru
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 truncate mt-1">{{ t.last_message }}</p>
+        </div>
+        <button
+          @click="activeChatPartner = t"
+          class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+        >
+          Buka Chat
+        </button>
+      </div>
+    </div>
+
     <!-- TAB 5: PRIVASI & HAPUS DATA (F-02, F-17) -->
     <div v-else-if="activeTab === 'privacy'" class="bg-white rounded-2xl border border-slate-200 p-6 max-w-2xl space-y-5">
       <div>
@@ -487,5 +530,12 @@ onMounted(loadAll);
         </div>
       </div>
     </div>
+    <ChatDrawer
+      :open="Boolean(activeChatPartner)"
+      :partner-id="activeChatPartner?.partner_id"
+      :title="activeChatPartner?.partner_name || 'Chat Mitra'"
+      :subtitle="activeChatPartner?.partner_area || ''"
+      @close="activeChatPartner = null; loadAll()"
+    />
   </div>
 </template>
