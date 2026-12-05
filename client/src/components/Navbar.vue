@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { PawPrint, Menu, X, LogOut, LayoutDashboard, Search, ShieldCheck } from 'lucide-vue-next';
+import { PawPrint, Menu, X, LogOut, LayoutDashboard, Search, ShieldCheck, Heart } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth.js';
 
 const auth = useAuthStore();
@@ -30,52 +30,67 @@ function handleLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+  <header class="sticky top-0 z-40 bg-[#FAF8F4]/90 backdrop-blur-md border-b border-stone-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex h-16 items-center justify-between">
+      <div class="flex h-18 items-center justify-between">
         <RouterLink to="/" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm group-hover:bg-teal-700 transition">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
             <PawPrint class="w-5 h-5" />
           </div>
-          <div>
-            <span class="font-extrabold text-lg tracking-tight text-slate-900">PetCare</span>
-            <span class="font-extrabold text-lg tracking-tight text-teal-600">Connect</span>
-            <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100">
-              Kota Tegal
-            </span>
+          <div class="leading-none">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-lg tracking-tight text-stone-900">PetCare</span>
+              <span class="font-extrabold text-lg tracking-tight text-teal-700">Connect</span>
+            </div>
+            <span class="text-[11px] font-semibold text-stone-500">Perawatan Hewan Kota Tegal</span>
           </div>
         </RouterLink>
 
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-          <RouterLink to="/" class="hover:text-teal-700 transition" active-class="text-teal-700 font-semibold">
+        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-stone-600">
+          <RouterLink
+            to="/"
+            class="px-3.5 py-2 rounded-full hover:bg-stone-200/60 hover:text-stone-900 transition"
+            active-class="bg-teal-50 text-teal-800"
+          >
             Beranda
           </RouterLink>
-          <RouterLink to="/layanan" class="flex items-center gap-1.5 hover:text-teal-700 transition" active-class="text-teal-700 font-semibold">
+          <RouterLink
+            to="/layanan"
+            class="px-3.5 py-2 rounded-full flex items-center gap-1.5 hover:bg-stone-200/60 hover:text-stone-900 transition"
+            active-class="bg-teal-50 text-teal-800"
+          >
             <Search class="w-4 h-4" />
             Cari Layanan
           </RouterLink>
-          <template v-if="auth.isLoggedIn">
-            <RouterLink
-              :to="dashboardPath"
-              class="flex items-center gap-1.5 hover:text-teal-700 transition"
-              active-class="text-teal-700 font-semibold"
-            >
-              <ShieldCheck v-if="auth.role === 'admin'" class="w-4 h-4" />
-              <LayoutDashboard v-else class="w-4 h-4" />
-              {{ auth.role === 'admin' ? 'Panel Admin' : auth.role === 'mitra' ? 'Dasbor Mitra' : 'Dasbor Saya' }}
-            </RouterLink>
-          </template>
+          <RouterLink
+            v-if="!auth.isLoggedIn"
+            to="/masuk?mode=register&role=mitra"
+            class="px-3.5 py-2 rounded-full flex items-center gap-1.5 hover:bg-stone-200/60 hover:text-stone-900 transition"
+          >
+            <Heart class="w-4 h-4 text-amber-500" />
+            Gabung Mitra
+          </RouterLink>
+          <RouterLink
+            v-if="auth.isLoggedIn"
+            :to="dashboardPath"
+            class="px-3.5 py-2 rounded-full flex items-center gap-1.5 hover:bg-stone-200/60 hover:text-stone-900 transition"
+            active-class="bg-teal-50 text-teal-800"
+          >
+            <ShieldCheck v-if="auth.role === 'admin'" class="w-4 h-4" />
+            <LayoutDashboard v-else class="w-4 h-4" />
+            {{ auth.role === 'admin' ? 'Panel Admin' : auth.role === 'mitra' ? 'Dasbor Mitra' : 'Dasbor Saya' }}
+          </RouterLink>
         </nav>
 
         <div class="hidden md:flex items-center gap-3">
           <template v-if="auth.isLoggedIn">
             <div class="text-right leading-tight">
-              <div class="text-sm font-semibold text-slate-800">{{ auth.user?.name }}</div>
-              <div class="text-xs text-teal-700 font-medium">{{ roleLabel }}</div>
+              <div class="text-sm font-bold text-stone-800">{{ auth.user?.name }}</div>
+              <div class="text-xs text-teal-700 font-semibold">{{ roleLabel }}</div>
             </div>
             <button
               @click="handleLogout"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold text-stone-700 bg-white border border-stone-200 hover:bg-stone-100 transition cursor-pointer"
             >
               <LogOut class="w-4 h-4" />
               Keluar
@@ -84,13 +99,13 @@ function handleLogout() {
           <template v-else>
             <RouterLink
               to="/masuk"
-              class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+              class="px-4 py-2 rounded-full text-sm font-bold text-stone-700 hover:bg-stone-200/60 transition"
             >
               Masuk
             </RouterLink>
             <RouterLink
               to="/masuk?mode=register"
-              class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 shadow-sm transition"
+              class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 shadow-sm transition"
             >
               Daftar Gratis
             </RouterLink>
@@ -99,7 +114,7 @@ function handleLogout() {
 
         <button
           @click="mobileOpen = !mobileOpen"
-          class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          class="md:hidden p-2 rounded-xl text-stone-700 hover:bg-stone-200/60"
           aria-label="Menu"
         >
           <X v-if="mobileOpen" class="w-6 h-6" />
@@ -108,28 +123,28 @@ function handleLogout() {
       </div>
     </div>
 
-    <div v-if="mobileOpen" class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
-      <RouterLink @click="mobileOpen = false" to="/" class="block py-2 text-sm font-medium text-slate-700">
+    <div v-if="mobileOpen" class="md:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-2">
+      <RouterLink @click="mobileOpen = false" to="/" class="block py-2 text-sm font-semibold text-stone-700">
         Beranda
       </RouterLink>
-      <RouterLink @click="mobileOpen = false" to="/layanan" class="block py-2 text-sm font-medium text-slate-700">
+      <RouterLink @click="mobileOpen = false" to="/layanan" class="block py-2 text-sm font-semibold text-stone-700">
         Cari Layanan
       </RouterLink>
       <template v-if="auth.isLoggedIn">
-        <RouterLink @click="mobileOpen = false" :to="dashboardPath" class="block py-2 text-sm font-semibold text-teal-700">
+        <RouterLink @click="mobileOpen = false" :to="dashboardPath" class="block py-2 text-sm font-bold text-teal-700">
           {{ auth.role === 'admin' ? 'Panel Admin' : auth.role === 'mitra' ? 'Dasbor Mitra' : 'Dasbor Saya' }} ({{ auth.user?.name }})
         </RouterLink>
-        <button @click="handleLogout" class="w-full text-left py-2 text-sm font-semibold text-rose-600">
+        <button @click="handleLogout" class="w-full text-left py-2 text-sm font-bold text-rose-600">
           Keluar
         </button>
       </template>
       <template v-else>
         <div class="pt-2 flex gap-2">
-          <RouterLink @click="mobileOpen = false" to="/masuk" class="flex-1 text-center py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700">
+          <RouterLink @click="mobileOpen = false" to="/masuk" class="flex-1 text-center py-2.5 rounded-full border border-stone-300 text-sm font-bold text-stone-700">
             Masuk
           </RouterLink>
-          <RouterLink @click="mobileOpen = false" to="/masuk?mode=register" class="flex-1 text-center py-2 rounded-xl bg-teal-600 text-sm font-semibold text-white">
-            Daftar
+          <RouterLink @click="mobileOpen = false" to="/masuk?mode=register" class="flex-1 text-center py-2.5 rounded-full bg-teal-700 text-sm font-bold text-white">
+            Daftar Gratis
           </RouterLink>
         </div>
       </template>

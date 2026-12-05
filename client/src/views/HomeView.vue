@@ -13,6 +13,11 @@ import {
   MapPin,
   ArrowRight,
   CheckCircle2,
+  Clock,
+  Sparkles,
+  HeartHandshake,
+  MessageCircle,
+  PawPrint,
 } from 'lucide-vue-next';
 import { apiRequest, formatRupiah, CATEGORY_LABELS, TEGAL_AREAS } from '../api.js';
 
@@ -22,15 +27,60 @@ const area = ref('semua');
 const date = ref(new Date().toISOString().slice(0, 10));
 const featuredPartners = ref([]);
 
-function goSearch() {
+const CATEGORY_IMAGES = {
+  klinik: 'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=900&q=80',
+  grooming: '/images/service-grooming.jpg',
+  penitipan: '/images/service-penitipan.jpg',
+};
+
+const QUICK_FILTERS = [
+  { label: 'Vaksin & Dokter Hewan', category: 'klinik', area: 'semua' },
+  { label: 'Grooming & Spa Bulu', category: 'grooming', area: 'semua' },
+  { label: 'Pet Hotel AC Slawi', category: 'penitipan', area: 'Slawi' },
+  { label: 'Layanan Tegal Timur', category: 'semua', area: 'Tegal Timur' },
+];
+
+const STORIES = [
+  {
+    name: 'Rina Kusuma',
+    role: 'Mahasiswa · Tegal Timur',
+    pet: 'Pemilik Mochi (Persia)',
+    quote:
+      'Dulu jadwal vaksin Mochi sering lupa karena catatannya tercecer di galeri HP. Sekarang ada pengingat H-3 langsung dan bisa pesan grooming tanpa bolak-balik chat.',
+  },
+  {
+    name: 'Dimas Pratama',
+    role: 'Pekerja Muda · Tegal Barat',
+    pet: 'Pemilik Bruno (Pomeranian)',
+    quote:
+      'Enak banget bisa lihat slot jam yang masih kosong secara langsung. Begitu bayar, reservasi langsung terkonfirmasi dan nggak bentrok sama pelanggan lain.',
+  },
+  {
+    name: 'Nadia & Reza',
+    role: 'Keluarga Muda · Slawi',
+    pet: 'Pemilik 2 Kucing Domestik',
+    quote:
+      'Saat dinas luar kota, kami tenang titip anabul karena semua mitra penitipan di sini izinnya sudah diverifikasi dan kapasitas kandangnya transparan.',
+  },
+];
+
+function goSearch(customCategory, customArea) {
   router.push({
     name: 'search',
     query: {
-      category: category.value,
-      area: area.value,
+      category: customCategory ?? category.value,
+      area: customArea ?? area.value,
       date: date.value,
     },
   });
+}
+
+function getPartnerImage(cat) {
+  return CATEGORY_IMAGES[cat] || '/images/service-grooming.jpg';
+}
+
+function onImgError(e) {
+  e.target.src = '/images/service-penitipan.jpg';
 }
 
 onMounted(async () => {
@@ -44,134 +94,300 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 text-white">
-      <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,#ffffff,transparent_55%)]"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-100 text-xs font-semibold mb-5 backdrop-blur">
-            <ShieldCheck class="w-4 h-4 text-emerald-300" />
-            Seluruh mitra terverifikasi izin praktik · Kota Tegal & Sekitarnya
+  <div class="bg-[#FAF8F4] text-stone-900">
+    <!-- HERO SECTION: Warm Consumer PetCare Editorial -->
+    <section class="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
+      <!-- Soft organic background accents -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-teal-200/40 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-amber-200/40 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-teal-200/80 text-teal-800 text-xs font-bold shadow-xs mb-6">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              100% Mitra Terverifikasi Izin Praktik · Kota Tegal & Sekitarnya
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-stone-900 leading-[1.12]">
+              Perawatan terbaik untuk
+              <span class="text-teal-700">anabul kesayangan</span>, pesan semudah satu klik.
+            </h1>
+
+            <p class="mt-5 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
+              Temukan dokter hewan, jasa grooming, dan penitipan hewan terpercaya di Kota Tegal. Catat riwayat vaksin digital dan terima pengingat otomatis agar jadwal sehat anabul tidak pernah terlewat.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <RouterLink
+                to="/layanan"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-md shadow-teal-900/10 transition"
+              >
+                Cari Layanan Sekarang
+                <ArrowRight class="w-4 h-4" />
+              </RouterLink>
+              <RouterLink
+                to="/masuk?mode=register"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 font-bold text-sm transition"
+              >
+                <PawPrint class="w-4 h-4 text-teal-700" />
+                Buat Profil Anabul (Gratis)
+              </RouterLink>
+            </div>
+
+            <!-- Micro trust indicators -->
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-stone-500">
+              <span class="inline-flex items-center gap-1.5">
+                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Gratis untuk Pemilik Hewan
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Konfirmasi Otomatis Anti Bentrok
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Pengingat Vaksin H-3 & H-1
+              </span>
+            </div>
           </div>
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            Reservasi Perawatan Hewan Tanpa Ribet Chat Berulang Kali
-          </h1>
-          <p class="mt-4 text-base sm:text-lg text-teal-100/90 leading-relaxed max-w-2xl">
-            Temukan dokter hewan, jasa grooming, dan penitipan hewan terverifikasi di Kota Tegal. Simpan riwayat vaksin digital dan terima pengingat otomatis agar jadwal anabul tidak pernah terlewat.
-          </p>
+
+          <!-- Right Visual Collage -->
+          <div class="lg:col-span-6 relative">
+            <div class="grid grid-cols-12 gap-4 items-end">
+              <div class="col-span-7 relative">
+                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-stone-200">
+                  <img
+                    src="/images/service-grooming.jpg"
+                    alt="Grooming lembut untuk anabul di PetCare Connect Tegal"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <!-- Floating Card: Live Booking Confirmation -->
+                <div class="absolute -bottom-4 -left-3 sm:-left-6 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-lg border border-stone-100 max-w-[230px]">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <CalendarCheck class="w-5 h-5" />
+                    </div>
+                    <div class="leading-tight">
+                      <div class="text-xs font-extrabold text-stone-900">Reservasi Dikonfirmasi</div>
+                      <div class="text-[11px] text-stone-500 mt-0.5">Mochi · Grooming 10:30 WIB</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-span-5 space-y-4">
+                <!-- Floating Card: Vaccine Reminder -->
+                <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-100">
+                  <div class="flex items-center gap-2 text-amber-600 text-[11px] font-extrabold uppercase">
+                    <BellRing class="w-3.5 h-3.5" /> Pengingat H-3
+                  </div>
+                  <div class="text-sm font-extrabold text-stone-900 mt-1">Vaksin Tricat F3</div>
+                  <div class="text-xs text-stone-500 mt-0.5">Klinik Tegal Bahari Vet</div>
+                  <div class="mt-2 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                    WhatsApp & Email Siap
+                  </div>
+                </div>
+
+                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/4] bg-stone-200">
+                  <img
+                    src="/images/service-penitipan.jpg"
+                    alt="Penitipan hewan nyaman ber-AC di Kota Tegal"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Quick Search Card (F-06) -->
-        <form
-          @submit.prevent="goSearch"
-          class="mt-8 bg-white text-slate-900 p-4 sm:p-5 rounded-2xl shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
-        >
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Jenis Layanan</label>
-            <select
-              v-model="category"
-              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-            >
-              <option value="semua">Semua Layanan</option>
-              <option value="klinik">Klinik & Dokter Hewan</option>
-              <option value="grooming">Jasa Grooming</option>
-              <option value="penitipan">Penitipan Hewan</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Wilayah Tegal</label>
-            <select
-              v-model="area"
-              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-            >
-              <option value="semua">Semua Wilayah Tegal</option>
-              <option v-for="w in TEGAL_AREAS" :key="w" :value="w">{{ w }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Tanggal Kunjungan</label>
-            <input
-              v-model="date"
-              type="date"
-              class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
-          </div>
-          <button
-            type="submit"
-            class="w-full inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-sm transition cursor-pointer"
+        <!-- FLOATING SEARCH DOCK (F-06) -->
+        <div class="mt-12 lg:mt-14 bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 p-4 sm:p-6">
+          <form
+            @submit.prevent="goSearch()"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
           >
-            <Search class="w-4 h-4" />
-            Cari Jadwal Tersedia
-          </button>
-        </form>
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 mb-1.5">Jenis Layanan</label>
+              <select
+                v-model="category"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm font-semibold text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              >
+                <option value="semua">Semua Layanan Hewan</option>
+                <option value="klinik">Klinik & Dokter Hewan</option>
+                <option value="grooming">Jasa Grooming & Spa</option>
+                <option value="penitipan">Penitipan Hewan (Pet Hotel)</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 mb-1.5">Wilayah Tegal</label>
+              <select
+                v-model="area"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm font-semibold text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              >
+                <option value="semua">Semua Wilayah Tegal</option>
+                <option v-for="w in TEGAL_AREAS" :key="w" :value="w">{{ w }}</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-bold text-stone-500 mb-1.5">Tanggal Kunjungan</label>
+              <input
+                v-model="date"
+                type="date"
+                class="w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm font-semibold text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+            <div class="lg:col-span-3">
+              <button
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-extrabold py-3 px-5 rounded-2xl shadow-sm transition cursor-pointer"
+              >
+                <Search class="w-4 h-4" />
+                Cek Slot Tersedia
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Filter Chips -->
+          <div class="mt-4 pt-3.5 border-t border-stone-100 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-stone-400 mr-1">Pencarian populer:</span>
+            <button
+              v-for="chip in QUICK_FILTERS"
+              :key="chip.label"
+              type="button"
+              @click="goSearch(chip.category, chip.area)"
+              class="text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 hover:bg-teal-50 hover:text-teal-800 text-stone-600 transition cursor-pointer"
+            >
+              {{ chip.label }}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 3 Kategori Layanan -->
+    <!-- 3 KATEGORI LAYANAN DENGAN FOTO ASLI -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Satu Platform untuk Semua Kebutuhan Anabul</h2>
-        <p class="mt-2 text-slate-600 text-sm sm:text-base">
-          Gratis untuk pemilik hewan peliharaan. Pilih layanan sesuai kebutuhan dengan slot waktu yang transparan.
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div class="max-w-2xl">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Layanan Lengkap Anabul</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
+            Pilih Perawatan Sesuai Kebutuhan Hewan Anda
+          </h2>
+        </div>
+        <p class="text-sm text-stone-500 max-w-sm">
+          Semua penyedia layanan telah melalui pemeriksaan dokumen SIP/NIB sebelum tampil di PetCare Connect.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Klinik -->
         <RouterLink
           to="/layanan?category=klinik"
-          class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition"
+          class="group bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
         >
-          <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-4 group-hover:bg-teal-600 group-hover:text-white transition">
-            <Stethoscope class="w-6 h-6" />
+          <div class="relative aspect-[16/10] overflow-hidden bg-teal-50">
+            <img
+              :src="CATEGORY_IMAGES.klinik"
+              @error="onImgError"
+              alt="Klinik dan Dokter Hewan Kota Tegal"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-teal-800 text-xs font-extrabold shadow-xs">
+              <Stethoscope class="w-3.5 h-3.5" /> Dokter Hewan
+            </span>
           </div>
-          <h3 class="font-bold text-lg text-slate-900">Klinik & Dokter Hewan</h3>
-          <p class="mt-1.5 text-sm text-slate-600">
-            Vaksinasi, pemeriksaan rutin, dan tindakan medis oleh dokter hewan berizin resmi (SIP).
-          </p>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-lg text-stone-900 group-hover:text-teal-700 transition">
+                Klinik & Dokter Hewan
+              </h3>
+              <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                Vaksinasi lengkap, pemeriksaan rutin, hingga sterilisasi bersama dokter hewan berizin resmi di Tegal.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-teal-700">
+              <span>Lihat Klinik Terverifikasi</span>
+              <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition" />
+            </div>
+          </div>
         </RouterLink>
 
+        <!-- Grooming -->
         <RouterLink
           to="/layanan?category=grooming"
-          class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300 transition"
+          class="group bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
         >
-          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-white transition">
-            <Scissors class="w-6 h-6" />
+          <div class="relative aspect-[16/10] overflow-hidden bg-amber-50">
+            <img
+              :src="CATEGORY_IMAGES.grooming"
+              alt="Jasa Grooming Hewan Kota Tegal"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-amber-800 text-xs font-extrabold shadow-xs">
+              <Scissors class="w-3.5 h-3.5" /> Grooming & Spa
+            </span>
           </div>
-          <h3 class="font-bold text-lg text-slate-900">Jasa Grooming</h3>
-          <p class="mt-1.5 text-sm text-slate-600">
-            Paket mandi sehat, anti kutu & jamur, potong kuku, dan spa bulu sesuai jam pilihan Anda.
-          </p>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-lg text-stone-900 group-hover:text-teal-700 transition">
+                Jasa Grooming & Perawatan Bulu
+              </h3>
+              <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                Mandi sehat, terapi kutu & jamur, potong kuku, dan blow dry nyaman sesuai jam pilihan Anda.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-teal-700">
+              <span>Pilih Paket Grooming</span>
+              <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition" />
+            </div>
+          </div>
         </RouterLink>
 
+        <!-- Penitipan -->
         <RouterLink
           to="/layanan?category=penitipan"
-          class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-300 transition"
+          class="group bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col"
         >
-          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4 group-hover:bg-indigo-600 group-hover:text-white transition">
-            <Home class="w-6 h-6" />
+          <div class="relative aspect-[16/10] overflow-hidden bg-indigo-50">
+            <img
+              :src="CATEGORY_IMAGES.penitipan"
+              alt="Penitipan Hewan Pet Hotel Tegal"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-indigo-800 text-xs font-extrabold shadow-xs">
+              <Home class="w-3.5 h-3.5" /> Pet Hotel
+            </span>
           </div>
-          <h3 class="font-bold text-lg text-slate-900">Penitipan Hewan</h3>
-          <p class="mt-1.5 text-sm text-slate-600">
-            Pantau ketersediaan kapasitas kandang secara langsung tanpa khawatir penuh mendadak.
-          </p>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-lg text-stone-900 group-hover:text-teal-700 transition">
+                Penitipan Hewan Nyaman
+              </h3>
+              <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+                Ruangan ber-AC bersih dengan informasi sisa kapasitas kandang real-time dan update foto harian.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-teal-700">
+              <span>Cek Kapasitas Kandang</span>
+              <ArrowRight class="w-4 h-4 group-hover:translate-x-1 transition" />
+            </div>
+          </div>
         </RouterLink>
       </div>
     </section>
 
-    <!-- Mitra Terverifikasi di Tegal -->
-    <section class="bg-white border-y border-slate-200/80 py-14">
+    <!-- MITRA TERVERIFIKASI DI KOTA TEGAL -->
+    <section class="bg-white border-y border-stone-200/80 py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-900">Mitra Terverifikasi di Kota Tegal</h2>
-            <p class="text-sm text-slate-600 mt-1">
-              Hanya penyedia layanan yang izin praktiknya telah diverifikasi admin yang tampil di sini.
-            </p>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Rekomendasi Mitra Tegal</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
+              Mitra Pilihan yang Siap Melayani Hari Ini
+            </h2>
           </div>
           <RouterLink
             to="/layanan"
-            class="inline-flex items-center gap-1.5 text-sm font-bold text-teal-700 hover:text-teal-800"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 text-sm font-bold transition"
           >
             Lihat Semua Mitra
             <ArrowRight class="w-4 h-4" />
@@ -182,34 +398,49 @@ onMounted(async () => {
           <div
             v-for="p in featuredPartners"
             :key="p.id"
-            class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-teal-300 transition"
+            class="rounded-3xl border border-stone-200 bg-[#FAF8F4]/60 overflow-hidden flex flex-col justify-between hover:border-teal-400 hover:shadow-lg transition"
           >
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">
+              <div class="relative h-44 overflow-hidden bg-stone-200">
+                <img
+                  :src="getPartnerImage(p.category)"
+                  @error="onImgError"
+                  :alt="p.business_name"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-900/60 via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/95 text-teal-800">
                   {{ CATEGORY_LABELS[p.category] }}
                 </span>
-                <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                  <CheckCircle2 class="w-3.5 h-3.5" />
-                  Terverifikasi
+                <span class="absolute bottom-3 left-3 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white">
+                  <ShieldCheck class="w-3.5 h-3.5" /> Izin Terverifikasi
                 </span>
               </div>
-              <h3 class="font-bold text-lg text-slate-900">{{ p.business_name }}</h3>
-              <p class="text-xs text-slate-500 flex items-center gap-1 mt-1">
-                <MapPin class="w-3.5 h-3.5 text-teal-600" />
-                {{ p.area }} · {{ p.operating_hours }}
-              </p>
-              <p class="text-sm text-slate-600 mt-3 line-clamp-2">{{ p.description }}</p>
+
+              <div class="p-5">
+                <h3 class="font-extrabold text-lg text-stone-900">{{ p.business_name }}</h3>
+                <div class="mt-2 space-y-1 text-xs text-stone-500">
+                  <p class="flex items-center gap-1.5">
+                    <MapPin class="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                    <span><strong class="text-stone-700">{{ p.area }}</strong> · {{ p.address }}</span>
+                  </p>
+                  <p class="flex items-center gap-1.5">
+                    <Clock class="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                    <span>{{ p.operating_hours }}</span>
+                  </p>
+                </div>
+                <p class="text-sm text-stone-600 mt-3 line-clamp-2">{{ p.description }}</p>
+              </div>
             </div>
 
-            <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center justify-between">
+            <div class="px-5 pb-5 pt-4 border-t border-stone-200/70 flex items-center justify-between">
               <div>
-                <div class="text-[11px] text-slate-500">Mulai dari</div>
-                <div class="font-extrabold text-teal-700">{{ formatRupiah(p.min_price) }}</div>
+                <div class="text-[11px] font-medium text-stone-500">Mulai dari</div>
+                <div class="text-lg font-extrabold text-teal-700">{{ formatRupiah(p.min_price) }}</div>
               </div>
               <RouterLink
                 :to="`/mitra/${p.id}`"
-                class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition"
+                class="px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition shadow-xs"
               >
                 Pilih Jadwal
               </RouterLink>
@@ -219,49 +450,136 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- Keunggulan Fitur Utama -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <FileHeart class="w-8 h-8 text-teal-600 mb-3" />
-          <h3 class="font-bold text-base text-slate-900">Profil & Riwayat Kesehatan Digital</h3>
-          <p class="text-sm text-slate-600 mt-1.5">
-            Simpan data lebih dari satu hewan beserta riwayat vaksin, pemeriksaan, dan grooming agar tidak tercecer.
+    <!-- CARA KERJA & FITUR UNGGULAN -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Sederhana & Tanpa Ribet</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
+          Cara Kerja PetCare Connect
+        </h2>
+        <p class="mt-2 text-sm sm:text-base text-stone-600">
+          Dirancang agar bisa langsung dipakai dari ponsel tanpa panduan panjang.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+        <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-xs">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 font-extrabold text-lg flex items-center justify-center mb-4">
+            1
+          </div>
+          <h3 class="font-extrabold text-base text-stone-900">Cari Mitra & Slot Kosong</h3>
+          <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+            Filter berdasarkan jenis layanan, wilayah Kota Tegal, dan tanggal kunjungan. Lihat sisa slot atau kandang secara transparan.
           </p>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <BellRing class="w-8 h-8 text-amber-500 mb-3" />
-          <h3 class="font-bold text-base text-slate-900">Pengingat Otomatis H-3 & H-1</h3>
-          <p class="text-sm text-slate-600 mt-1.5">
-            Dikirim via WhatsApp, otomatis beralih ke email atau tautan konfirmasi cadangan jika terjadi gangguan.
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-xs">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 font-extrabold text-lg flex items-center justify-center mb-4">
+            2
+          </div>
+          <h3 class="font-extrabold text-base text-stone-900">Konfirmasi Otomatis</h3>
+          <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+            Pilih profil anabul Anda, selesaikan pembayaran via Midtrans, dan reservasi langsung berstatus dikonfirmasi dengan bukti cadangan.
           </p>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200">
-          <CalendarCheck class="w-8 h-8 text-emerald-600 mb-3" />
-          <h3 class="font-bold text-base text-slate-900">Konfirmasi Otomatis & Anti Bentrok</h3>
-          <p class="text-sm text-slate-600 mt-1.5">
-            Slot jadwal terhubung langsung dengan kapasitas mitra sehingga jadwal kunjungan tidak pernah tumpang tindih.
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-xs">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 font-extrabold text-lg flex items-center justify-center mb-4">
+            3
+          </div>
+          <h3 class="font-extrabold text-base text-stone-900">Riwayat & Pengingat Otomatis</h3>
+          <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+            Setelah perawatan selesai, riwayat kesehatan otomatis tercatat dan pengingat vaksin/grooming berikutnya dikirim pada H-3 & H-1.
           </p>
         </div>
       </div>
 
-      <!-- CTA Mitra -->
-      <div class="mt-12 rounded-3xl bg-slate-900 text-white p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-        <div class="max-w-2xl">
-          <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Untuk Klinik, Grooming & Pet Hotel Tegal</span>
-          <h3 class="text-2xl sm:text-3xl font-extrabold mt-1.5">
-            Coba Gratis 30 Hari untuk Mitra Baru
-          </h3>
-          <p class="text-sm sm:text-base text-slate-300 mt-2">
-            Kelola jadwal praktik, kapasitas kandang, dan reservasi pelanggan dalam satu dasbor. Langganan Rp 100.000/bulan + komisi 10% per transaksi berhasil, serta bonus 1 bulan gratis lewat program rujukan.
-          </p>
+      <!-- Bento Fitur Keamanan & Privasi -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-teal-900 text-white rounded-3xl p-6 flex flex-col justify-between">
+          <FileHeart class="w-8 h-8 text-teal-300 mb-4" />
+          <div>
+            <h3 class="font-extrabold text-lg">Buku Vaksin & Medis Digital</h3>
+            <p class="text-sm text-teal-100/85 mt-1.5 leading-relaxed">
+              Simpan profil banyak hewan dalam satu akun. Mudah ditunjukkan saat berpindah klinik atau grooming.
+            </p>
+          </div>
         </div>
-        <RouterLink
-          to="/masuk?mode=register&role=mitra"
-          class="shrink-0 px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-sm transition"
-        >
-          Daftar Jadi Mitra
-        </RouterLink>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 flex flex-col justify-between">
+          <MessageCircle class="w-8 h-8 text-amber-500 mb-4" />
+          <div>
+            <h3 class="font-extrabold text-lg text-stone-900">Notifikasi WhatsApp + Cadangan</h3>
+            <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+              Jika WhatsApp gangguan, sistem otomatis beralih ke email dan menyediakan tautan konfirmasi langsung ke mitra.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-stone-200 flex flex-col justify-between">
+          <ShieldCheck class="w-8 h-8 text-emerald-600 mb-4" />
+          <div>
+            <h3 class="font-extrabold text-lg text-stone-900">Privasi Sesuai UU PDP</h3>
+            <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+              Mengacu pada UU No. 27 Tahun 2022 dengan persetujuan eksplisit, isolasi data antar pengguna, dan hak hapus data kapan saja.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERITA PEMILIK HEWAN DI TEGAL -->
+    <section class="bg-white border-y border-stone-200/80 py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Untuk Keseharian Pemilik Hewan</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
+            Dibuat untuk Mahasiswa, Pekerja & Keluarga di Tegal
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            v-for="story in STORIES"
+            :key="story.name"
+            class="rounded-3xl bg-[#FAF8F4] border border-stone-200/80 p-6 flex flex-col justify-between"
+          >
+            <p class="text-sm text-stone-700 leading-relaxed italic">“{{ story.quote }}”</p>
+            <div class="mt-5 pt-4 border-t border-stone-200/70">
+              <div class="font-extrabold text-sm text-stone-900">{{ story.name }}</div>
+              <div class="text-xs text-stone-500">{{ story.role }} · <span class="text-teal-700 font-semibold">{{ story.pet }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA MITRA -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-stone-900 via-teal-950 to-emerald-950 text-white p-8 sm:p-12 shadow-xl">
+        <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-teal-500/20 blur-3xl"></div>
+        <div class="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+              <HeartHandshake class="w-4 h-4" /> Kemitraan Klinik, Grooming & Pet Hotel
+            </div>
+            <h3 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+              Kelola Jadwal Lebih Rapi, Coba Gratis 30 Hari
+            </h3>
+            <p class="text-sm sm:text-base text-stone-300 mt-3 leading-relaxed">
+              Tinggalkan pencatatan manual dari banyak chat. Atur jam praktik, paket grooming, dan kapasitas kandang dalam satu dasbor. Langganan Rp 100.000/bulan + komisi 10% per transaksi berhasil, ditambah bonus 1 bulan gratis dari program rujukan mitra.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <RouterLink
+              to="/masuk?mode=register&role=mitra"
+              class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-extrabold text-sm shadow-lg transition"
+            >
+              <Sparkles class="w-4 h-4" />
+              Daftar Jadi Mitra
+            </RouterLink>
+          </div>
+        </div>
       </div>
     </section>
   </div>
