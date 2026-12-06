@@ -49,8 +49,9 @@ function handlePay() {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-stone-200 overflow-hidden">
+  <Transition name="modal-pop">
+    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs">
+      <div class="modal-card bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-stone-200 overflow-hidden">
       <!-- Header -->
       <div class="px-6 py-4 bg-teal-900 text-white flex items-center justify-between">
         <div>
@@ -221,6 +222,7 @@ function handlePay() {
           </p>
         </div>
       </div>
+      </div>
     </div>
-  </div>
+  </Transition>
 </template>

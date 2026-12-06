@@ -104,7 +104,7 @@ onMounted(async () => {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <!-- Left Copy -->
-          <div class="lg:col-span-6">
+          <div class="lg:col-span-6 animate-fade-up">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-teal-200/80 text-teal-800 text-xs font-bold shadow-xs mb-6">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               100% Mitra Terverifikasi Izin Praktik · Kota Tegal & Sekitarnya
@@ -162,7 +162,7 @@ onMounted(async () => {
                   />
                 </div>
                 <!-- Floating Card: Live Booking Confirmation -->
-                <div class="absolute -bottom-4 -left-3 sm:-left-6 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-lg border border-stone-100 max-w-[230px]">
+                <div class="animate-float absolute -bottom-4 -left-3 sm:-left-6 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-lg border border-stone-100 max-w-[230px]">
                   <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                       <CalendarCheck class="w-5 h-5" />
@@ -177,7 +177,7 @@ onMounted(async () => {
 
               <div class="col-span-5 space-y-4">
                 <!-- Floating Card: Vaccine Reminder -->
-                <div class="bg-white rounded-2xl p-4 shadow-md border border-amber-100">
+                <div class="animate-float-delayed bg-white rounded-2xl p-4 shadow-md border border-amber-100">
                   <div class="flex items-center gap-2 text-amber-600 text-[11px] font-extrabold uppercase">
                     <BellRing class="w-3.5 h-3.5" /> Pengingat H-3
                   </div>
@@ -201,7 +201,7 @@ onMounted(async () => {
         </div>
 
         <!-- FLOATING SEARCH DOCK (F-06) -->
-        <div class="mt-12 lg:mt-14 bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 p-4 sm:p-6">
+        <div class="animate-fade-up delay-200 mt-12 lg:mt-14 bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 p-4 sm:p-6">
           <form
             @submit.prevent="goSearch()"
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
@@ -265,7 +265,7 @@ onMounted(async () => {
     </section>
 
     <!-- 3 KATEGORI LAYANAN DENGAN FOTO ASLI -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <section v-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div class="max-w-2xl">
           <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Layanan Lengkap Anabul</span>
@@ -376,7 +376,7 @@ onMounted(async () => {
     </section>
 
     <!-- MITRA TERVERIFIKASI DI KOTA TEGAL -->
-    <section class="bg-white border-y border-stone-200/80 py-16">
+    <section v-reveal class="bg-white border-y border-stone-200/80 py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -451,7 +451,7 @@ onMounted(async () => {
     </section>
 
     <!-- CARA KERJA & FITUR UNGGULAN -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section v-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="text-center max-w-2xl mx-auto mb-12">
         <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Sederhana & Tanpa Ribet</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
@@ -529,7 +529,7 @@ onMounted(async () => {
     </section>
 
     <!-- CERITA PEMILIK HEWAN DI TEGAL -->
-    <section class="bg-white border-y border-stone-200/80 py-16">
+    <section v-reveal class="bg-white border-y border-stone-200/80 py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-10">
           <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Untuk Keseharian Pemilik Hewan</span>
@@ -555,7 +555,7 @@ onMounted(async () => {
     </section>
 
     <!-- CTA MITRA -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section v-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-stone-900 via-teal-950 to-emerald-950 text-white p-8 sm:p-12 shadow-xl">
         <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-teal-500/20 blur-3xl"></div>
         <div class="relative flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">

@@ -163,7 +163,7 @@ watch(
             type="button"
             @click="selectCategory(tab.id)"
             :class="[
-              'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer',
+              'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold active:scale-95 transition cursor-pointer',
               category === tab.id
                 ? 'bg-teal-700 text-white shadow-sm'
                 : 'bg-white text-stone-700 border border-stone-200 hover:border-teal-300 hover:text-teal-800',
@@ -292,7 +292,7 @@ watch(
       </div>
 
       <!-- Partner Cards Grid -->
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div v-else v-auto-animate class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <article
           v-for="p in sortedPartners"
           :key="p.id"

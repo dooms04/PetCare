@@ -160,18 +160,19 @@ onUnmounted(() => {
             <div class="relative">
               <button
                 @click="notifOpen = !notifOpen; if (notifOpen) loadNotifications()"
-                class="relative p-2.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-teal-50 hover:text-teal-800 transition cursor-pointer"
+                class="relative p-2.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-teal-50 hover:text-teal-800 active:scale-95 transition cursor-pointer"
                 aria-label="Notifikasi Web"
               >
-                <Bell class="w-4 h-4" />
+                <Bell :class="['w-4 h-4', unreadCount > 0 ? 'animate-bell-wiggle text-teal-700' : '']" />
                 <span
                   v-if="unreadCount > 0"
-                  class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center"
+                  class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center animate-bounce"
                 >
                   {{ unreadCount }}
                 </span>
               </button>
 
+              <Transition name="dropdown-pop">
               <div
                 v-if="notifOpen"
                 class="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden z-50"
@@ -207,6 +208,7 @@ onUnmounted(() => {
                   </button>
                 </div>
               </div>
+              </Transition>
             </div>
 
             <div class="text-right leading-tight">

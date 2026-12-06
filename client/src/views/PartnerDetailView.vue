@@ -365,7 +365,7 @@ watch(selectedDate, loadPartnerDetail);
                   :key="star"
                   type="button"
                   @click="reviewRating = star"
-                  class="p-0.5 cursor-pointer"
+                  class="p-0.5 hover:scale-125 active:scale-90 transition cursor-pointer"
                 >
                   <Star
                     :class="[
@@ -402,7 +402,7 @@ watch(selectedDate, loadPartnerDetail);
 
             <!-- Daftar Ulasan -->
             <div v-if="reviews.length === 0" class="text-xs text-stone-500">Belum ada ulasan untuk tempat ini.</div>
-            <div v-else class="space-y-3">
+            <div v-else v-auto-animate class="space-y-3">
               <div
                 v-for="rev in reviews"
                 :key="rev.id"
@@ -434,8 +434,8 @@ watch(selectedDate, loadPartnerDetail);
         <div class="bg-white rounded-3xl border border-stone-200 p-6 shadow-xs sticky top-24">
           <template v-if="bookingResult">
             <div class="text-center">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 class="w-7 h-7" />
+              <div class="animate-success-pop w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                <CheckCircle2 class="w-8 h-8" />
               </div>
               <h3 class="text-lg font-extrabold text-stone-900">Reservasi Dikonfirmasi!</h3>
               <p class="text-xs text-stone-600 mt-1">

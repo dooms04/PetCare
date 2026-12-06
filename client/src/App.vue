@@ -12,10 +12,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <div class="min-h-screen flex flex-col bg-[#FAF8F4] text-stone-900">
     <Navbar />
     <main class="flex-1">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <Transition name="page-fade" mode="out-in">
+          <component :is="Component" />
+        </Transition>
+      </RouterView>
     </main>
     <Footer />
   </div>

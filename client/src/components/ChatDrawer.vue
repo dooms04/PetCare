@@ -82,8 +82,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex justify-end bg-stone-950/45 backdrop-blur-xs">
-    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl border-l border-stone-200">
+  <Transition name="drawer-slide">
+    <div v-if="open" class="fixed inset-0 z-50 flex justify-end bg-stone-950/45 backdrop-blur-xs">
+      <div class="drawer-panel bg-white w-full max-w-md h-full flex flex-col shadow-2xl border-l border-stone-200">
       <!-- Header -->
       <div class="px-5 py-4 bg-teal-800 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -101,7 +102,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Messages -->
-      <div ref="scrollRef" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF8F4]">
+      <div ref="scrollRef" v-auto-animate class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF8F4]">
         <div v-if="loading" class="text-center text-xs text-stone-500 py-8">Memuat percakapan...</div>
         <div v-else-if="messages.length === 0" class="text-center py-10 px-4">
           <p class="text-sm font-bold text-stone-700">Mulai percakapan dengan {{ title }}</p>
@@ -145,6 +146,7 @@ onUnmounted(() => {
           <Send class="w-4 h-4" />
         </button>
       </form>
+      </div>
     </div>
-  </div>
+  </Transition>
 </template>
