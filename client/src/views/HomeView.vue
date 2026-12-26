@@ -154,12 +154,19 @@ onMounted(async () => {
           <div class="lg:col-span-6 relative">
             <div class="grid grid-cols-12 gap-4 items-end">
               <div class="col-span-7 relative">
-                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-stone-200">
-                  <img
-                    src="/images/service-grooming.jpg"
-                    alt="Grooming lembut untuk anabul di PetCare Connect Tegal"
+                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-stone-200 relative">
+                  <video
+                    src="/videos/hero-pets.mp4"
+                    poster="/images/service-grooming.jpg"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="metadata"
                     class="w-full h-full object-cover"
-                  />
+                    aria-label="Video kucing dan anak anjing duduk bersama di PetCare Connect"
+                  ></video>
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-stone-950/35 to-transparent"></div>
                 </div>
                 <!-- Floating Card: Live Booking Confirmation -->
                 <div class="animate-float absolute -bottom-4 -left-3 sm:-left-6 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-lg border border-stone-100 max-w-[230px]">
