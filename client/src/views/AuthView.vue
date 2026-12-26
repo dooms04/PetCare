@@ -1,13 +1,21 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { ShieldCheck, User, Building2, Lock, Sparkles } from 'lucide-vue-next';
+import { ShieldCheck, User, Building2, Lock, Sparkles, CheckCircle2 } from 'lucide-vue-next';
 import { apiRequest, TEGAL_AREAS } from '../api.js';
 import { useAuthStore } from '../stores/auth.js';
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+
+const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+const googleBtnRef = ref(null);
+const googlePendingCredential = ref('');
+const googleProfile = ref(null);
+const googleWhatsapp = ref('');
+const googlePrivacyConsent = ref(false);
+let googleInitTimer = null;
 
 const mode = ref(route.query.mode === 'register' ? 'register' : 'login');
 const role = ref(route.query.role === 'mitra' ? 'mitra' : 'pemilik');
@@ -97,6 +105,96 @@ async function quickLogin(demoEmail) {
   mode.value = 'login';
   await handleSubmit();
 }
+
+async function handleGoogleCredential(response) {
+  if (!response?.credential) return;
+  error.value = '';
+  loading.value = true;
+  try {
+    const data = await apiRequest('/auth/google', {
+      method: 'POST',
+      body: { credential: response.credential },
+    });
+    if (data.needsConsent) {
+      googlePendingCredential.value = response.credential;
+      googleProfile.value = data.googleProfile;
+    } else {
+      auth.setSession(data.token, data.user, data.partner);
+      redirectAfterAuth(data.user.role);
+    }
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function completeGoogleSignup() {
+  if (!googlePrivacyConsent.value) {
+    error.value =
+      'Anda wajib menyetujui kebijakan pemrosesan data pribadi (UU No. 27 Tahun 2022) sebelum menyimpan akun.';
+    return;
+  }
+  if (!googleWhatsapp.value.trim()) {
+    error.value = 'Nomor WhatsApp wajib diisi untuk pengingat jadwal vaksin & konfirmasi reservasi.';
+    return;
+  }
+  error.value = '';
+  loading.value = true;
+  try {
+    const data = await apiRequest('/auth/google', {
+      method: 'POST',
+      body: {
+        credential: googlePendingCredential.value,
+        whatsapp: googleWhatsapp.value.trim(),
+        privacyConsent: true,
+      },
+    });
+    auth.setSession(data.token, data.user, data.partner);
+    redirectAfterAuth(data.user.role);
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+}
+
+function initGoogleButton() {
+  if (!googleClientId || !googleBtnRef.value) return false;
+  if (!window.google?.accounts?.id) return false;
+  window.google.accounts.id.initialize({
+    client_id: googleClientId,
+    callback: handleGoogleCredential,
+  });
+  googleBtnRef.value.innerHTML = '';
+  window.google.accounts.id.renderButton(googleBtnRef.value, {
+    theme: 'outline',
+    size: 'large',
+    shape: 'pill',
+    text: 'continue_with',
+    locale: 'id',
+    width: 340,
+  });
+  return true;
+}
+
+onMounted(() => {
+  if (!googleClientId) return;
+  if (!initGoogleButton()) {
+    let attempts = 0;
+    googleInitTimer = setInterval(() => {
+      attempts += 1;
+      if (initGoogleButton() || attempts > 25) {
+        clearInterval(googleInitTimer);
+        googleInitTimer = null;
+      }
+    }, 200);
+  }
+});
+
+onUnmounted(() => {
+  if (googleInitTimer) clearInterval(googleInitTimer);
+});
 </script>
 
 <template>
@@ -142,7 +240,82 @@ async function quickLogin(demoEmail) {
           {{ error }}
         </div>
 
-        <form @submit.prevent="handleSubmit" class="mt-6 space-y-4">
+        <!-- Langkah Lengkapi Data & Persetujuan UU PDP untuk Akun Google Baru -->
+        <form
+          v-if="googleProfile"
+          @submit.prevent="completeGoogleSignup"
+          class="mt-6 p-5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-4"
+        >
+          <div class="flex items-center gap-3">
+            <img
+              v-if="googleProfile.picture"
+              :src="googleProfile.picture"
+              :alt="googleProfile.name"
+              class="w-11 h-11 rounded-full border-2 border-white shadow-xs"
+            />
+            <div>
+              <div class="text-xs font-extrabold text-teal-800 flex items-center gap-1">
+                <CheckCircle2 class="w-3.5 h-3.5" /> Akun Google Terverifikasi
+              </div>
+              <div class="text-sm font-bold text-slate-900">{{ googleProfile.name }}</div>
+              <div class="text-xs text-slate-500">{{ googleProfile.email }}</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp (untuk pengingat vaksin & reservasi)</label>
+            <input
+              v-model="googleWhatsapp"
+              required
+              type="text"
+              placeholder="Contoh: 6281234567890"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input
+              v-model="googlePrivacyConsent"
+              type="checkbox"
+              class="mt-1 h-4 w-4 rounded border-teal-400 text-teal-600 focus:ring-teal-500"
+            />
+            <span class="text-xs text-slate-700 leading-relaxed">
+              <strong>Persetujuan Data Pribadi (UU No. 27 Tahun 2022):</strong> Saya menyetujui PetCare Connect menyimpan nama, email Google, nomor WhatsApp, dan data hewan peliharaan saya untuk keperluan reservasi dan pengingat.
+            </span>
+          </label>
+
+          <div class="flex gap-2">
+            <button
+              type="button"
+              @click="googleProfile = null; googlePendingCredential = ''"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              :disabled="loading"
+              class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold cursor-pointer"
+            >
+              {{ loading ? 'Menyimpan...' : 'Selesaikan Pendaftaran Google' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Tombol Masuk dengan Google -->
+        <div v-if="!googleProfile && googleClientId" class="mt-5">
+          <div ref="googleBtnRef" class="flex justify-center"></div>
+          <div class="relative my-5">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-slate-200"></div>
+            </div>
+            <div class="relative flex justify-center text-xs">
+              <span class="bg-white px-3 text-slate-400 font-semibold">atau lanjutkan dengan email</span>
+            </div>
+          </div>
+        </div>
+
+        <form v-if="!googleProfile" @submit.prevent="handleSubmit" class="mt-6 space-y-4">
           <template v-if="mode === 'register'">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1.5">Daftar Sebagai</label>

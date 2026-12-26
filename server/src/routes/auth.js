@@ -203,6 +203,92 @@ router.post('/login', (req, res) => {
   res.json({ token, user: safeUser, partner });
 });
 
+// F-01 & F-02: Masuk / Daftar dengan Google (Google Identity Services)
+router.post('/google', async (req, res) => {
+  const { credential, whatsapp = '', privacyConsent = false } = req.body;
+  if (!credential) {
+    return res.status(400).json({ error: 'Token kredensial Google tidak ditemukan.' });
+  }
+
+  let googlePayload;
+  try {
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!verifyRes.ok) {
+      return res.status(401).json({ error: 'Token Google tidak valid atau sudah kedaluwarsa.' });
+    }
+    googlePayload = await verifyRes.json();
+  } catch {
+    return res.status(502).json({ error: 'Gagal memverifikasi token ke server Google.' });
+  }
+
+  const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  if (configuredClientId && googlePayload.aud !== configuredClientId) {
+    return res.status(401).json({ error: 'Client ID Google tidak cocok dengan konfigurasi server.' });
+  }
+
+  if (!googlePayload.email || googlePayload.email_verified !== 'true') {
+    return res.status(400).json({ error: 'Email akun Google Anda belum terverifikasi.' });
+  }
+
+  const email = googlePayload.email.trim().toLowerCase();
+  const displayName = (googlePayload.name || email.split('@')[0]).trim();
+
+  let user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(email);
+
+  if (!user) {
+    // Sesuai F-02 (UU No. 27 Tahun 2022): wajib persetujuan eksplisit & nomor WhatsApp sebelum menyimpan data baru
+    if (!privacyConsent || !whatsapp.trim()) {
+      return res.json({
+        needsConsent: true,
+        googleProfile: {
+          name: displayName,
+          email,
+          picture: googlePayload.picture || '',
+        },
+      });
+    }
+
+    const randomPasswordHash = hashPassword(crypto.randomBytes(24).toString('hex'));
+    const consentAt = new Date().toISOString();
+
+    const userInfo = db
+      .prepare(`
+        INSERT INTO users (name, email, password_hash, whatsapp, role, privacy_consent, consent_at)
+        VALUES (?, ?, ?, ?, 'pemilik', 1, ?)
+      `)
+      .run(displayName, email, randomPasswordHash, whatsapp.trim(), consentAt);
+
+    user = db.prepare('SELECT * FROM users WHERE id = ?').get(userInfo.lastInsertRowid);
+  }
+
+  const partner =
+    user.role === 'mitra'
+      ? db.prepare('SELECT * FROM partners WHERE user_id = ?').get(user.id)
+      : null;
+
+  const safeUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    whatsapp: user.whatsapp,
+    role: user.role,
+    privacy_consent: user.privacy_consent,
+    consent_at: user.consent_at,
+    deletion_requested: user.deletion_requested,
+  };
+
+  const token = createToken({
+    id: user.id,
+    role: user.role,
+    email: user.email,
+    name: user.name,
+  });
+
+  res.json({ token, user: safeUser, partner });
+});
+
 // Profil akun saat ini
 router.get('/me', requireAuth, (req, res) => {
   const user = db
