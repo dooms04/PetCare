@@ -163,32 +163,6 @@ onMounted(async () => {
               </span>
             </div>
           </div>
-
-          <!-- Right Floating Status Cards -->
-          <div class="hidden lg:flex lg:col-span-5 flex-col items-end gap-4">
-            <div class="animate-float-delayed bg-white/92 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/60 w-64">
-              <div class="flex items-center gap-2 text-amber-600 text-[11px] font-extrabold uppercase">
-                <BellRing class="w-3.5 h-3.5" /> Pengingat H-3
-              </div>
-              <div class="text-sm font-extrabold text-stone-900 mt-1">Vaksin Tricat F3</div>
-              <div class="text-xs text-stone-500 mt-0.5">Klinik Tegal Bahari Vet</div>
-              <div class="mt-2 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                WhatsApp & Email Siap
-              </div>
-            </div>
-
-            <div class="animate-float bg-white/92 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-white/60 w-64">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <CalendarCheck class="w-5 h-5" />
-                </div>
-                <div class="leading-tight">
-                  <div class="text-xs font-extrabold text-stone-900">Reservasi Dikonfirmasi</div>
-                  <div class="text-[11px] text-stone-500 mt-0.5">Mochi · Grooming 10:30 WIB</div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
