@@ -95,41 +95,55 @@ onMounted(async () => {
 
 <template>
   <div class="bg-[#FAF8F4] text-stone-900">
-    <!-- HERO SECTION: Warm Consumer PetCare Editorial -->
-    <section class="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
-      <!-- Soft organic background accents -->
-      <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-teal-200/40 blur-3xl"></div>
-      <div class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-amber-200/40 blur-3xl"></div>
+    <!-- HERO SECTION: Full-Screen Cinematic Video Background -->
+    <section class="relative min-h-[calc(100vh-4.5rem)] w-full flex flex-col justify-between overflow-hidden bg-stone-950">
+      <!-- Full-bleed Background Video -->
+      <video
+        src="/videos/hero-pets.mp4"
+        poster="/images/service-grooming.jpg"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="auto"
+        class="absolute inset-0 w-full h-full object-cover object-center"
+        aria-label="Video kucing dan anak anjing duduk bersama di PetCare Connect"
+      ></video>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <!-- Gradient Overlays for Crisp Readability -->
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-stone-950/80 via-stone-950/45 to-stone-950/20"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-stone-950/85 via-stone-950/35 to-transparent"></div>
+
+      <!-- Hero Content -->
+      <div class="relative z-10 flex-1 flex items-center max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full">
           <!-- Left Copy -->
-          <div class="lg:col-span-6 animate-fade-up">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-teal-200/80 text-teal-800 text-xs font-bold shadow-xs mb-6">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div class="lg:col-span-7 animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold shadow-xs mb-6">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               100% Mitra Terverifikasi Izin Praktik · Kota Tegal & Sekitarnya
             </div>
 
-            <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-stone-900 leading-[1.12]">
+            <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-extrabold tracking-tight text-white leading-[1.1] drop-shadow-sm">
               Perawatan terbaik untuk
-              <span class="text-teal-700">anabul kesayangan</span>, pesan semudah satu klik.
+              <span class="text-teal-300">anabul kesayangan</span>, pesan semudah satu klik.
             </h1>
 
-            <p class="mt-5 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
+            <p class="mt-5 text-base sm:text-lg text-stone-100/90 leading-relaxed max-w-xl drop-shadow-xs">
               Temukan dokter hewan, jasa grooming, dan penitipan hewan terpercaya di Kota Tegal. Catat riwayat vaksin digital dan terima pengingat otomatis agar jadwal sehat anabul tidak pernah terlewat.
             </p>
 
             <div class="mt-7 flex flex-wrap items-center gap-3">
               <RouterLink
                 to="/layanan"
-                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-md shadow-teal-900/10 transition"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-lg shadow-stone-950/30 transition"
               >
                 Cari Layanan Sekarang
                 <ArrowRight class="w-4 h-4" />
               </RouterLink>
               <RouterLink
                 to="/masuk?mode=register"
-                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 font-bold text-sm transition"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/95 hover:bg-white text-stone-900 font-bold text-sm shadow-md transition"
               >
                 <PawPrint class="w-4 h-4 text-teal-700" />
                 Buat Profil Anabul (Gratis)
@@ -137,78 +151,50 @@ onMounted(async () => {
             </div>
 
             <!-- Micro trust indicators -->
-            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-stone-500">
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-stone-200/95">
               <span class="inline-flex items-center gap-1.5">
-                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Gratis untuk Pemilik Hewan
+                <CheckCircle2 class="w-4 h-4 text-emerald-400" /> Gratis untuk Pemilik Hewan
               </span>
               <span class="inline-flex items-center gap-1.5">
-                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Konfirmasi Otomatis Anti Bentrok
+                <CheckCircle2 class="w-4 h-4 text-emerald-400" /> Konfirmasi Otomatis Anti Bentrok
               </span>
               <span class="inline-flex items-center gap-1.5">
-                <CheckCircle2 class="w-4 h-4 text-emerald-600" /> Pengingat Vaksin H-3 & H-1
+                <CheckCircle2 class="w-4 h-4 text-emerald-400" /> Pengingat Vaksin H-3 & H-1
               </span>
             </div>
           </div>
 
-          <!-- Right Visual Collage -->
-          <div class="lg:col-span-6 relative">
-            <div class="grid grid-cols-12 gap-4 items-end">
-              <div class="col-span-7 relative">
-                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-stone-200 relative">
-                  <video
-                    src="/videos/hero-pets.mp4"
-                    poster="/images/service-grooming.jpg"
-                    autoplay
-                    loop
-                    muted
-                    playsinline
-                    preload="metadata"
-                    class="w-full h-full object-cover"
-                    aria-label="Video kucing dan anak anjing duduk bersama di PetCare Connect"
-                  ></video>
-                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-stone-950/35 to-transparent"></div>
-                </div>
-                <!-- Floating Card: Live Booking Confirmation -->
-                <div class="animate-float absolute -bottom-4 -left-3 sm:-left-6 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-lg border border-stone-100 max-w-[230px]">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                      <CalendarCheck class="w-5 h-5" />
-                    </div>
-                    <div class="leading-tight">
-                      <div class="text-xs font-extrabold text-stone-900">Reservasi Dikonfirmasi</div>
-                      <div class="text-[11px] text-stone-500 mt-0.5">Mochi · Grooming 10:30 WIB</div>
-                    </div>
-                  </div>
-                </div>
+          <!-- Right Floating Status Cards -->
+          <div class="hidden lg:flex lg:col-span-5 flex-col items-end gap-4">
+            <div class="animate-float-delayed bg-white/92 backdrop-blur-md rounded-2xl p-4 shadow-xl border border-white/60 w-64">
+              <div class="flex items-center gap-2 text-amber-600 text-[11px] font-extrabold uppercase">
+                <BellRing class="w-3.5 h-3.5" /> Pengingat H-3
               </div>
+              <div class="text-sm font-extrabold text-stone-900 mt-1">Vaksin Tricat F3</div>
+              <div class="text-xs text-stone-500 mt-0.5">Klinik Tegal Bahari Vet</div>
+              <div class="mt-2 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                WhatsApp & Email Siap
+              </div>
+            </div>
 
-              <div class="col-span-5 space-y-4">
-                <!-- Floating Card: Vaccine Reminder -->
-                <div class="animate-float-delayed bg-white rounded-2xl p-4 shadow-md border border-amber-100">
-                  <div class="flex items-center gap-2 text-amber-600 text-[11px] font-extrabold uppercase">
-                    <BellRing class="w-3.5 h-3.5" /> Pengingat H-3
-                  </div>
-                  <div class="text-sm font-extrabold text-stone-900 mt-1">Vaksin Tricat F3</div>
-                  <div class="text-xs text-stone-500 mt-0.5">Klinik Tegal Bahari Vet</div>
-                  <div class="mt-2 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                    WhatsApp & Email Siap
-                  </div>
+            <div class="animate-float bg-white/92 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-white/60 w-64">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <CalendarCheck class="w-5 h-5" />
                 </div>
-
-                <div class="rounded-[2rem] overflow-hidden shadow-xl border-4 border-white aspect-[4/4] bg-stone-200">
-                  <img
-                    src="/images/service-penitipan.jpg"
-                    alt="Penitipan hewan nyaman ber-AC di Kota Tegal"
-                    class="w-full h-full object-cover"
-                  />
+                <div class="leading-tight">
+                  <div class="text-xs font-extrabold text-stone-900">Reservasi Dikonfirmasi</div>
+                  <div class="text-[11px] text-stone-500 mt-0.5">Mochi · Grooming 10:30 WIB</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- FLOATING SEARCH DOCK (F-06) -->
-        <div class="animate-fade-up delay-200 mt-12 lg:mt-14 bg-white rounded-3xl shadow-xl shadow-stone-900/5 border border-stone-200/80 p-4 sm:p-6">
+      <!-- FLOATING SEARCH DOCK (F-06) -->
+      <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
+        <div class="animate-fade-up delay-200 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-stone-950/25 border border-white/60 p-4 sm:p-6">
           <form
             @submit.prevent="goSearch()"
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end"
